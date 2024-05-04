@@ -176,33 +176,33 @@ Suppose we want to calculate a size of a directory, with or without delving into
 
 which is defined as follows:
 ```java
-public static [Path](https://docs.oracle.com/javase/8/docs/api/java/nio/file/Path.html) walkFileTree([Path](https://docs.oracle.com/javase/8/docs/api/java/nio/file/Path.html) start,
-                                [Set](https://docs.oracle.com/javase/8/docs/api/java/util/Set.html)<[FileVisitOption](https://docs.oracle.com/javase/8/docs/api/java/nio/file/FileVisitOption.html)> options,
+public static Path walkFileTree(Path start,
+                                Set<FileVisitOption> options,
                                 int maxDepth,
-                                [FileVisitor](https://docs.oracle.com/javase/8/docs/api/java/nio/file/FileVisitor.html)<? super [Path](https://docs.oracle.com/javase/8/docs/api/java/nio/file/Path.html)> visitor)
-                         throws [IOException](https://docs.oracle.com/javase/8/docs/api/java/io/IOException.html)
+                                FileVisitor<? super Path> visitor)
+                         throws IOException
 ```
 
 It looks complicated.
 The first thing we see is that the method takes 4 parameters, returns a Path, and throws an IOException. Let's start with the obvious - wrap the method in an instance of Function4 with exception handling.
-
+```java
 public static final Function4<Path, Set<FileVisitOption>, Integer, FileVisitor<Path>, Path> FILE_TREE_WALKER = Function4.throwing(Files::walkFileTree);
-
+```
 This function hasn't significantly simplified our task, except that we have gotten rid of the exception. If desired, other variants of the throwing(…) method could be applied. With their help, you can change the format of the error message, replace the default RuntimeException with any other derived from it, or completely intercept the error handling along with the entire context of the function call.
 
 Let's look further. The enum FileVisitOption offers only one option—follow symbolic links. The corresponding set can either be empty (do not follow) or contain FOLLOW_LINKS (follow). Great! Let's further transform our function into two with a smaller dimensionality.
-
+```java
 public static final Function3<Path, Integer, FileVisitor<Path>, Path> FOLLOW_LINKS_FILE_TREE_WALKER = FILE_TREE_WALKER.applyArg2(Set.of(FOLLOW_LINKS));
 public static final Function3<Path, Integer, FileVisitor<Path>, Path> NO_FOLLOW_LINKS_FILE_TREE_WALKER = FILE_TREE_WALKER.applyArg2(Collections::emptySet);
-
+```
 Next, maxDepth sets the depth of recursion for traversing the directory tree. Common sense suggests that in 90% of cases, we will be interested in either the size of the first-level directory or the total size, including all subdirectories. Excellent! Let's eliminate another dimension.
-
+```java
 public static final Function2<Path, FileVisitor<Path>, Path> DEEP_FOLLOW_LINKS_FILE_TREE_WALKER = FOLLOW_LINKS_FILE_TREE_WALKER.applyArg2(Integer.MAX_VALUE);
 public static final Function2<Path, FileVisitor<Path>, Path> SHALLOW_FILE_TREE_WALKER = NO_FOLLOW_LINKS_FILE_TREE_WALKER.applyArg2(1);
 public static final Function2<Path, FileVisitor<Path>, Path> DEEP_NO_FOLLOW_LINKS_FILE_TREE_WALKER = NO_FOLLOW_LINKS_FILE_TREE_WALKER.applyArg2(Integer.MAX_VALUE);
-
+```
 Let's deal with the visitor. There are no alternatives here. We will need to create a visitor to calculate the size of the directory. For simplicity and to save space, we propose the following option.
-
+```java
 public static class SizeCountingFileVisitor extends SimpleFileVisitor<Path> {
     private final AtomicLong counter = new AtomicLong();
     public long getCollectedSize() {return counter.get();}
@@ -212,22 +212,21 @@ public static class SizeCountingFileVisitor extends SimpleFileVisitor<Path> {
         return CONTINUE;
     }
 }
-
-
+```
 In the next section, we will look at what alternatives to visitors are possible, but for now, this class simply contains an atomic counter that increases the size by the size of each file found. It also includes an interface to access the accumulated value.
 
 In principle, this can already be used. However, not all possibilities have been implemented yet.
 The first issue is the need to obtain a Path instance every time. We understand that in reality, all we need is a simple string indicating the path to the directory.
 The second issue, which is ugly and poor in terms of design, is that one function is responsible for traversing the tree, while access to the counter is obtained through an entirely different object. We would like to have a guarantee that this object cannot be accidentally replaced with another. From the logic of the task, all we need is a function that will take a path string and return the size.
-
+```
 String path -> long size
-
+```
 Converting a string to a Path is essentially a Function1.
-
+```java
 public static final Function1<String, Path> PATH_OF = Function1.of(Path::of);
-
+```
 And here's the last step. Let's put it all together. For example, like this.
-
+```java
 public static final SupplierExt<Function1<String,Long>> NEW_COUNTING_SHALLOW_FILE_TREE_WALKER = ()->{
     var visitor = new SizeCountingFileVisitor();
     var sizeCountingWalker = SHALLOW_FILE_TREE_WALKER.applyArg2(visitor);
@@ -241,55 +240,52 @@ public static final SupplierExt<Function1<String,Long>> NEW_COUNTING_DEEP__FILE_
     var walker = PATH_OF.andThen(sizeCountingWalker);
     return walker.andThen(_ -> visitor.getCollectedSize());
 };
-
+```
 Let's see how to use it.
-
+```java
 var shallowWalker = NEW_COUNTING_SHALLOW_FILE_TREE_WALKER.get();
 System.out.println("Shallow Size: "+shallowWalker.apply("./src/main/java/com/aegisql/multifunction/"));
 
 var deepWalker = NEW_COUNTING_DEEP_FILE_TREE_WALKER.get();
 System.out.println("Deep Size: "+deepWalker.apply("./src/main/java/com/aegisql/multifunction/"));
-
+```
 Вывод:
-
+```sh
 Shallow Size: 333399
 Deep Size: 351563
-
+```
 Thus, we have obtained an entire family of useful and safe functions without creating any extra classes. (Except for the visitor, which was required by the interface)
 
-
-
-Methods optional and orElse
+### Methods optional and orElse
 
 Another way to handle exceptions is to return an Optional or a default value.
 
 Consider, for example, the function for division:
-
+```java
 Function2<Integer,Integer,Integer> div = (x,y)->x/y;
 
 Integer res = div.apply(10, 0);
 //java.lang.ArithmeticException: / by zero
-
+```
 Division by zero caused an exception.
-
+```java
 Function2<Integer, Integer, Optional<Integer>> divOptional = div.optional();
 Optional<Integer> resOptional = divOptional.apply(10, 0);
-
+```
 Safe operation. The function returned Optional.empty().
 
 If converting the return type to Optional is not desirable, a default value can be used.
-
+```java
 Function2<Integer, Integer, Integer> divDef = div.orElse(() -> null); 
 
 Integer resDef = divDef.apply(10, 0);
 //NULL
-
+```
 In this case, as a default value, we chose null, which cannot result from normal division. The use of "magic values" should be applied with caution.
 
 Another version of the orElse method takes a specific value that should be returned in case of an exception.
 
-
-Multimethods
+## Multimethods
 
 Multimethod or multiple dispatch is a mechanism in programming languages that allows selecting one of several functions depending on the dynamic types or values of the arguments. In languages like Java, the need to implement multimethods leads to the appearance of cross-dependencies in the code, as well as to an excessive complication of the logic of these multimethods. An alternative is the use of the visitor pattern, which many also find overly complex and confusing to implement.
 
