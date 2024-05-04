@@ -81,9 +81,9 @@ The method hello3 can be transformed into a family of functions, each with its o
 var greet3 = Function3.of(this::hello3);
 var maleGreet = greet3.applyArg2("Mr.");
 var femaleGreet = greet3.applyArg2("Mrs.");
-
+```
 maleGreet and femaleGreet have the type Function2, meaning that from three arguments, two remain: greet and user.
-
+```java
 String smithGreet = maleGreet.apply("To:", “Smith"); //To: Mr Smith!
 String leeGreet = femaleGreet.apply("Dear", “Lee"); //Dear Mrs. Lee!
 ```
@@ -131,7 +131,7 @@ public static double div(double x, double y) {
 Before the call, we need to ensure that both numbers are positive and that the divisor is not zero.
 After the calculation, we want to print the arguments and the result.
 The result should be converted into a string with a precision of 0.1, and ending with a percent sign.
-
+```java
 var div = Function2.of(RandomTest::div);
 var intercepted = div.before((x, y) -> {
             if (x < 0 || y < 0) throw new RuntimeException("arguments must be positive");
@@ -139,15 +139,15 @@ var intercepted = div.before((x, y) -> {
         })
         .after((x, y, res) -> {
             System.out.println(x + "/" + y + "=" + res);
-Ss        })
+        })
         .andThen(res->"%.1f%%".formatted(100*res));
 
 intercepted.apply(1d,-10d); //This will throw an exception
 
 String res = intercepted.apply(11.0, 37.0); 
 //29.7%
-
-Exception Handling
+```
+## Exception Handling
 
 Exception handling in Java often comes under criticism. The addition of functional interfaces to the standard library has exposed the core of existing grievances from practicing programmers. Dozens of standard and widely used methods turned out to be poorly compatible with the new paradigm. Java functional interfaces do not forbid us from using any types of exceptions, but at the same time, the standard library does not provide any support to ease working with existing code.
 
@@ -159,29 +159,29 @@ Return Optional.empty().
 Perform some additional actions, after which execute something from the list above.
 
 All these methods of working with exceptions can be used in this library. Inside each functional interface, there is an inner functional interface Throwing with the same signature, differing only in that the interface method throws an exception.
-
+```java
 @FunctionalInterface
 public interface Function3 <A1,A2,A3,R> {
    @FunctionalInterface
     interface Throwing<A1,A2,A3,R>{ R apply(A1 a1,A2 a2,A3 a3) throws Exception; }
 …
-
-The throwing Methods
+```
+### The throwing Methods
 
 The family of static methods throwing(…) works similarly to the method of(…),
 but unlike it, they can accept functions that throw exceptions and return a function wrapped in a try-catch block. Throwing can also be applied to functions that throw RuntimeExceptions, if it is desirable to catch them.
 
 The next example I would like to present in the form of a completed mini-project.
-Suppose we want to calculate a size of a directory, with or without delving into subdirectories. For this, you can use the standard methodFiles.walkFilesTree(…) https://docs.oracle.com/javase/8/docs/api/java/nio/file/Files.html#walkFileTree-java.nio.file.Path-java.util.Set-int-java.nio.file.FileVisitor-
+Suppose we want to calculate a size of a directory, with or without delving into subdirectories. For this, you can use the standard methodFiles.walkFilesTree(…) [walkFileTree](https://docs.oracle.com/javase/8/docs/api/java/nio/file/Files.html#walkFileTree-java.nio.file.Path-java.util.Set-int-java.nio.file.FileVisitor-)
 
 which is defined as follows:
-
+```java
 public static [Path](https://docs.oracle.com/javase/8/docs/api/java/nio/file/Path.html) walkFileTree([Path](https://docs.oracle.com/javase/8/docs/api/java/nio/file/Path.html) start,
                                 [Set](https://docs.oracle.com/javase/8/docs/api/java/util/Set.html)<[FileVisitOption](https://docs.oracle.com/javase/8/docs/api/java/nio/file/FileVisitOption.html)> options,
                                 int maxDepth,
                                 [FileVisitor](https://docs.oracle.com/javase/8/docs/api/java/nio/file/FileVisitor.html)<? super [Path](https://docs.oracle.com/javase/8/docs/api/java/nio/file/Path.html)> visitor)
                          throws [IOException](https://docs.oracle.com/javase/8/docs/api/java/io/IOException.html)
-
+```
 
 It looks complicated.
 The first thing we see is that the method takes 4 parameters, returns a Path, and throws an IOException. Let's start with the obvious - wrap the method in an instance of Function4 with exception handling.
