@@ -297,9 +297,9 @@ The first dispatch method takes a Predicate[N] as the first argument, and two Fu
 
 The second dispatch method takes a ToInt[N]Function as the first argument, and an array of variable length of Function[N]s. The ToInt[N]Function should return as a result the index of the needed function in the passed array.
 
-Example:
+**Example:**
 Imagine that you need to write something like a calculator that performs various mathematical operations on a pair of numbers. As input, you receive the name of the operation and a pair of numbers. The result is always a number, if the operation is feasible, or an exception.
-
+```java
 Function3<String,Double,Double,Double> dispatch = Function3.dispatch(
         (op,_,_)->switch (op.toUpperCase()) {
             case "MIN" -> 0;
@@ -332,8 +332,8 @@ Double div = dispatch.apply("DIV", 2d, 3d);
 //0.66666667
 dispatch.apply(“LOG_N",2d,1024d);
 // throws “UnsupportedOperationException”
+```
 
-
-Conclusion
+## Conclusion
 
 I hope this article has been useful to you in some way. The code presented can be used "as is", freely copied, and distributed with the preservation of authorship information. The author would be pleased to learn about other patterns of functional interface application that you have encountered in your projects. Perhaps they will be included in future releases.
