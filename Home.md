@@ -172,7 +172,7 @@ The family of static methods throwing(…) works similarly to the method of(…)
 but unlike it, they can accept functions that throw exceptions and return a function wrapped in a try-catch block. Throwing can also be applied to functions that throw RuntimeExceptions, if it is desirable to catch them.
 
 The next example I would like to present in the form of a completed mini-project.
-Suppose we want to calculate a size of a directory, with or without delving into subdirectories. For this, you can use the standard methodFiles.walkFilesTree(…) [walkFileTree](https://docs.oracle.com/javase/8/docs/api/java/nio/file/Files.html#walkFileTree-java.nio.file.Path-java.util.Set-int-java.nio.file.FileVisitor-)
+Suppose we want to calculate a size of a directory, with or without delving into subdirectories. For this, you can use the standard method [Files.walkFilesTree](https://docs.oracle.com/javase/8/docs/api/java/nio/file/Files.html#walkFileTree-java.nio.file.Path-java.util.Set-int-java.nio.file.FileVisitor-)
 
 which is defined as follows:
 ```java
