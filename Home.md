@@ -13,6 +13,8 @@ In this project, some extensions of Java functional interfaces are collected. Ov
 
 The library is written in Java 21 and has no dependencies.
 
+[mvnrepository](https://mvnrepository.com/artifact/com.aegisql.multifunction/multifunction)
+
 ```xml
 <dependency>
     <groupId>com.aegisql.multifunction</groupId>
