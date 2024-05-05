@@ -17,7 +17,7 @@ The library is written in Java 21 and has no dependencies.
 <dependency>
     <groupId>com.aegisql.multifunction</groupId>
     <artifactId>multifunction</artifactId>
-    <version>1.0</version>
+    <version>1.1</version>
 </dependency>
 ```
 
