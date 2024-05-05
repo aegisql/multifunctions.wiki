@@ -152,11 +152,11 @@ String res = intercepted.apply(11.0, 37.0);
 Exception handling in Java often comes under criticism. The addition of functional interfaces to the standard library has exposed the core of existing grievances from practicing programmers. Dozens of standard and widely used methods turned out to be poorly compatible with the new paradigm. Java functional interfaces do not forbid us from using any types of exceptions, but at the same time, the standard library does not provide any support to ease working with existing code.
 
 The question we need to answer when facing the need to handle exceptions is what effect we want to produce. Actually, there are not many options. We can:
-Ignore the exception and continue execution as if nothing happened.
-Wrap the caught exception in a RuntimeException and re-throw it.
-Return a default value, including null.
-Return Optional.empty().
-Perform some additional actions, after which execute something from the list above.
+* Ignore the exception and continue execution as if nothing happened.
+* Wrap the caught exception in a RuntimeException and re-throw it.
+* Return a default value, including null.
+* Return Optional.empty().
+* Perform some additional actions, after which execute something from the list above.
 
 All these methods of working with exceptions can be used in this library. Inside each functional interface, there is an inner functional interface Throwing with the same signature, differing only in that the interface method throws an exception.
 ```java
