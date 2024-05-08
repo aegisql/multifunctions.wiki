@@ -220,14 +220,13 @@ public static final Function2<Path, FileVisitor<Path>, Path> DEEP_NO_FOLLOW_LINK
 Let's deal with the visitor. There are no alternatives here. We will need to create a visitor to calculate the size of the directory. For simplicity and to save space, we propose the following option.
 ```java
 public static class SizeCountingFileVisitor extends SimpleFileVisitor<Path> {
-    private final AtomicLong counter = new AtomicLong();
-    public long getCollectedSize() {return counter.get();}
+    private final LongAdder counter = new LongAdder();
+    public long getCollectedSize() {return counter.longValue();}
     @Override
     public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
-        counter.addAndGet(attrs.size());
+        counter.add(attrs.size());
         return CONTINUE;
     }
-}
 ```
 In the next section, we will look at what alternatives to visitors are possible, but for now, this class simply contains an atomic counter that increases the size by the size of each file found. It also includes an interface to access the accumulated value.
 
@@ -245,16 +244,16 @@ And here's the last step. Let's put it all together. For example, like this.
 ```java
 public static final SupplierExt<Function1<String,Long>> NEW_COUNTING_SHALLOW_FILE_TREE_WALKER = ()->{
     var visitor = new SizeCountingFileVisitor();
-    var sizeCountingWalker = SHALLOW_FILE_TREE_WALKER.applyArg2(visitor);
-    var walker = PATH_OF.andThen(sizeCountingWalker);
-    return walker.andThen(_ -> visitor.getCollectedSize());
+    return PATH_OF
+        .andThen(SHALLOW_FILE_TREE_WALKER.applyArg2(visitor))
+        .andThen(_ -> visitor.getCollectedSize());
 };
 
 public static final SupplierExt<Function1<String,Long>> NEW_COUNTING_DEEP__FILE_TREE_WALKER = ()->{
     var visitor = new SizeCountingFileVisitor();
-    var sizeCountingWalker = DEEP_NO_FOLLOW_LINKS_FILE_TREE_WALKER.applyArg2(visitor);
-    var walker = PATH_OF.andThen(sizeCountingWalker);
-    return walker.andThen(_ -> visitor.getCollectedSize());
+    return PATH_OF
+        .andThen(DEEP_NO_FOLLOW_LINKS_FILE_TREE_WALKER.applyArg2(visitor
+        .andThen(_ -> visitor.getCollectedSize());
 };
 ```
 Let's see how to use it.
