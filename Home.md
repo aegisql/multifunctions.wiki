@@ -264,7 +264,7 @@ System.out.println("Shallow Size: "+shallowWalker.apply("./src/main/java/com/aeg
 var deepWalker = NEW_COUNTING_DEEP_FILE_TREE_WALKER.get();
 System.out.println("Deep Size: "+deepWalker.apply("./src/main/java/com/aegisql/multifunction/"));
 ```
-Вывод:
+**Output:**
 ```sh
 Shallow Size: 333399
 Deep Size: 351563
