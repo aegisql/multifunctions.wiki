@@ -249,7 +249,7 @@ public static final SupplierExt<Function1<String,Long>> NEW_COUNTING_SHALLOW_FIL
         .andThen(_ -> visitor.getCollectedSize());
 };
 
-public static final SupplierExt<Function1<String,Long>> NEW_COUNTING_DEEP__FILE_TREE_WALKER = ()->{
+public static final SupplierExt<Function1<String,Long>> NEW_COUNTING_DEEP_FILE_TREE_WALKER = ()->{
     var visitor = new SizeCountingFileVisitor();
     return PATH_OF
         .andThen(DEEP_NO_FOLLOW_LINKS_FILE_TREE_WALKER.applyArg2(visitor)
