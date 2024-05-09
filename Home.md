@@ -103,11 +103,11 @@ var helloWorld = helloWorldGreet.get();//Hello Brave New World!
 Another example.
 You need to get position of the object in the stream.
 ```java
-        List.of(10,20,30,40,50,60,70,80,90,100)
-                .stream().forEach(Consumer2.of((Integer i,Integer x)->{
-                    System.out.println(i+"*"+x+"="+(i*x));
-                }).acceptArg1(SupplierExt.ofConst(new AtomicInteger()).transform(AtomicInteger::getAndIncrement)));
-    }
+List.of(10,20,30,40,50,60,70,80,90,100)
+        .stream().forEach(Consumer2.of((Integer i,Integer x)->{
+            System.out.println(i+"*"+x+"="+(i*x));
+        }).acceptArg1(SupplierExt.ofConst(new AtomicInteger()).transform(AtomicInteger::getAndIncrement)));
+}
 ```
 forEach method of the stream can only accept a single parameter Consumer.
 To satisfy this requirement we transform Consumer2 into Consumer1 by partialy applying argument 'Integer i'.
